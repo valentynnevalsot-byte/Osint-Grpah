@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OSINT Graph</title>
+<style>
+:root{--bg:#18181b;--pn:#232328;--p2:#2d2d33;--bd:#3a3a42;--tx:#e8e8ea;--mut:#9b9ba5;--ac:#ffb81c;--cv:#f6f6f3}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:13px/1.4 system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);overflow:hidden}
+svg{display:block}
+.top{display:flex;align-items:center;gap:10px;padding:6px 12px;background:#101012;border-bottom:1px solid var(--bd)}
+.logo{width:28px;height:28px;border:2px solid var(--ac);border-radius:8px;display:grid;place-items:center;font-weight:800;color:#fff;box-shadow:0 0 10px #ffb81c55}
+.top b{letter-spacing:.04em}.top input{width:170px}#om{flex:1;max-width:620px;width:auto;padding:8px 14px;border-color:var(--ac);background:#1c1c20;box-shadow:0 0 0 3px #ffb81c22}.pd{opacity:0}.fx .pd{opacity:1}
+.ribbon{display:flex;background:var(--pn);border-bottom:1px solid var(--bd);overflow-x:auto}
+.grp{padding:6px 10px 2px;border-right:1px solid var(--bd);display:flex;flex-direction:column;align-items:center;flex:none}
+.grp .bs{display:flex;gap:2px}.grp small{color:var(--mut);font-size:10px;margin-top:3px;text-transform:uppercase;letter-spacing:.06em}
+button,input,select{font:inherit;color:var(--tx);background:var(--p2);border:1px solid var(--bd);border-radius:5px;padding:5px 9px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--ac);color:var(--ac)}button:disabled{opacity:.4;cursor:default}
+.rb{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:62px;background:none;border-color:transparent;font-size:11px;padding:4px 6px}
+.rb svg{width:22px;height:22px}
+main{flex:1;display:flex;min-height:0}
+aside{width:200px;background:var(--pn);border-right:1px solid var(--bd);overflow:auto;flex:none}
+aside.r{width:270px;border:0;border-left:1px solid var(--bd);display:flex;flex-direction:column}
+h4{margin:0;padding:6px 10px;background:var(--p2);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ac);border-top:1px solid var(--bd)}
+.ent{display:flex;align-items:center;gap:9px;padding:7px 10px;cursor:pointer;border-bottom:1px solid #2c2c32}
+.ent:hover{background:var(--p2)}.ent .ic{width:26px;height:26px;border-radius:7px;display:grid;place-items:center}.ent .ic svg{width:17px;height:17px}.ent em{margin-left:auto;color:var(--mut);font-style:normal}
+#cv{flex:1;position:relative;min-width:0;background-color:var(--cv);background-image:radial-gradient(#cfcfc8 1px,transparent 1px);background-size:22px 22px}
+#sv{width:100%;height:100%;cursor:grab;touch-action:none}
+.lbl{font-size:11.5px;font-weight:600;fill:#2b2b30;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#f6f6f3;stroke-width:4px}
+.sub{font-size:9.5px;fill:#80808a;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#f6f6f3;stroke-width:3px}
+.n{cursor:pointer;filter:drop-shadow(0 2px 3px #0003)}.n.sel .ring{stroke-width:5;stroke-dasharray:0}.n.sel .halo{opacity:1}.halo{opacity:0}
+.panel{padding:8px 10px;font-size:12px;overflow:auto;color:var(--mut)}
+.tr{display:block;width:100%;text-align:left;margin-bottom:4px}
+table{width:100%;border-collapse:collapse}td{padding:3px 4px;border-bottom:1px solid #34343b;vertical-align:top;word-break:break-word;color:var(--tx)}td:first-child{color:var(--mut);width:34%}
+a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline}.nb{display:block;padding:2px 0;cursor:pointer;color:var(--tx)}.nb:hover{color:var(--ac)}
+footer{padding:3px 12px;background:#101012;color:var(--mut);font-size:11px;display:flex;gap:16px;border-top:1px solid var(--bd)}
+#empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:#9a9a92;text-align:center}
+#md{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:9}#md.on{display:grid}
+.card{width:min(460px,92vw);background:var(--pn);border:1px solid var(--bd);border-top:3px solid var(--ac);border-radius:10px;padding:18px;box-shadow:0 20px 50px #000a}
+.card h3{margin:0 0 4px}.card p{margin:0 0 12px;color:var(--mut)}
+.tg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.tg button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;padding:8px 2px}.tg svg{width:22px;height:22px}.tg button.on{border-color:var(--ac);background:#ffb81c22}
+.card input[type=text]{width:100%;margin-bottom:10px;padding:8px}.row{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:6px}.row label{margin-right:auto;color:var(--mut);font-size:12px}
+.pri{background:var(--ac);color:#111;border-color:var(--ac);font-weight:600}
+@media(max-width:820px){aside{display:none}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol>
+<symbol id="i-email" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+<symbol id="i-domain" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 3.5 3.5 14.5 0 18M12 3c-3.5 3.5-3.5 14.5 0 18"/></symbol>
+<symbol id="i-ip" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></symbol>
+<symbol id="i-social" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
+<symbol id="i-company" viewBox="0 0 24 24"><path d="M4 21V4h10v17M14 9h6v12M3 21h18M8 8h2M8 12h2M8 16h2M17 13h.01M17 17h.01"/></symbol>
+<symbol id="i-loc" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="i-url" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></symbol><symbol id="i-add" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></symbol>
+<symbol id="i-sel" viewBox="0 0 24 24"><path d="M4 4l7 16 2.5-6.500L20 11z"/></symbol>
+<symbol id="i-nb" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="4.5" cy="6" r="2"/><circle cx="19.5" cy="6" r="2"/><circle cx="12" cy="20" r="2"/><path d="M10 10L6 7.5M14 10l4-2.5M12 15v3"/></symbol>
+<symbol id="i-lay" viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.3-5.600M20 4v5h-5"/></symbol>
+<symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+<symbol id="i-del" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+<symbol id="i-exp" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
+<symbol id="i-rst" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9l6 6M15 9l-6 6"/></symbol>
+</defs></svg>
+<div class="top"><div class="logo">M</div><b>OSINT GRAPH</b><input id="om" placeholder="Zadej cokoliv: doména, e-mail, IP, telefon, jméno, @účet… a stiskni Enter" autocomplete="off"><input id="q" placeholder="Filtrovat…" style="margin-left:auto"></div>
+<div class="ribbon">
+<div class="grp"><div class="bs"><button class="rb" id="bAdd"><svg><use href="#i-add"/></svg>Nová entita</button><button class="rb" id="bLnk"><svg><use href="#i-link"/></svg>Propojit</button></div><small>Vyšetřování</small></div>
+<div class="grp"><div class="bs"><button class="rb" id="bAll"><svg><use href="#i-sel"/></svg>Vybrat vše</button><button class="rb" id="bNb"><svg><use href="#i-nb"/></svg>Sousedé</button><button class="rb" id="bUp"><svg><use href="#i-lay"/></svg>Uvolnit</button></div><small>Výběr</small></div>
+<div class="grp"><div class="bs"><button class="rb" id="bLay"><svg><use href="#i-lay"/></svg>Přeuspořádat</button><button class="rb" id="bFit"><svg><use href="#i-fit"/></svg>Přizpůsobit</button></div><small>Zobrazení</small></div>
+<div class="grp"><div class="bs"><button class="rb" id="bDel"><svg><use href="#i-del"/></svg>Smazat</button><button class="rb" id="bExp"><svg><use href="#i-exp"/></svg>Export JSON</button><button class="rb" id="bRst"><svg><use href="#i-rst"/></svg>Nový graf</button></div><small>Graf</small></div>
+</div>
+<main>
+<aside><h4 style="border-top:0">Paleta entit</h4><div id="pal"></div></aside>
+<div id="cv"><svg id="sv"><g id="vp"><g id="lk"></g><g id="nd"></g></g></svg>
+<div id="empty"><div><div style="font-size:15px;font-weight:600;margin-bottom:4px">Prázdný graf</div>Napiš do horního pole cokoliv a stiskni Enter.<br>Typ se pozná sám a graf se hned rozroste.</div></div></div>
+<aside class="r">
+<h4 style="border-top:0">Overview</h4><svg id="ov" style="height:100px;background:#ececE8;width:100%"></svg>
+<h4>Transformace</h4><div class="panel" id="tr">Vyber entitu.</div>
+<h4>Detail View</h4><div class="panel" id="dt" style="max-height:120px">Nic nevybráno</div>
+<h4>Property View</h4><div class="panel" id="pr" style="flex:1">Nic nevybráno</div>
+</aside></main>
+<footer><span id="s1"></span><span id="s2"></span></footer>
+<div id="md"><div class="card"><h3 id="mT">Nová entita</h3><p id="mP"></p><div class="tg" id="tg"></div>
+<input type="text" id="mV" placeholder="Hodnota (např. example.com, jan@firma.cz, Jan Novák…)">
+<div class="row"><label id="mLb"><input type="checkbox" id="mC" checked> Propojit s vybranou entitou</label><button id="mX">Zrušit</button><button class="pri" id="mOk">Přidat</button></div></div></div>
+<script>
+const T={person:['Osoba','#e8a317'],email:['E-mail','#3b82d6'],domain:['Doména','#22a06b'],ip:['IP adresa','#8b5cd6'],phone:['Telefon','#d9483f'],social:['Účet','#d6458f'],company:['Firma','#5f7a8f'],loc:['Lokalita','#e0662b'],url:['URL','#0f9fb5']};
+const $=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg";
+const ico=(t,c)=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c||"currentColor"}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-${t}"/></svg>`;
+let N=[],L=[],uid=0,sel=new Set(),alpha=1,view={x:0,y:0,k:1},mdType="domain",first=false;
+const norm=s=>s.normalize("NFD").replace(/\p{M}/g,"").toLowerCase();
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
+function addEnt(type,label,props,from,rel){label=label.trim();if(!label)return null;
+let n=N.find(x=>x.type===type&&x.label.toLowerCase()===label.toLowerCase());
+if(!n){const a=from||{x:0,y:0},r=Math.random()*6.28;n={id:++uid,type,label,props:props||{},x:a.x+Math.cos(r)*60,y:a.y+Math.sin(r)*60,vx:0,vy:0};N.push(n);n.isNew=true}
+if(from&&from!==n&&!L.some(l=>(l.s===from&&l.t===n)||(l.s===n&&l.t===from)))L.push({s:from,t:n,label:rel||"souvisí"});
+return n}
+function build(){$("lk").innerHTML="";$("nd").innerHTML="";
+L.forEach(l=>{l.g=el("g",{},$("lk"));l.ln=el("line",{stroke:"#a9a9a0","stroke-width":1.6},l.g);l.tx=el("text",{class:"sub"},l.g);l.tx.textContent=l.label});
+N.forEach(n=>{const c=T[n.type][1],g=el("g",{class:"n"},$("nd"));n.g=g;
+el("circle",{class:"halo",r:33,fill:"#ffb81c44",stroke:"#ffb81c","stroke-width":2},g);
+el("circle",{class:"ring",r:26,fill:"#fff",stroke:c,"stroke-width":3.5},g);
+el("use",{href:"#i-"+n.type,x:-13,y:-13,width:26,height:26,fill:"none",stroke:c,"stroke-width":1.8,"stroke-linecap":"round","stroke-linejoin":"round","pointer-events":"none"},g);
+el("circle",{class:"pd",cx:21,cy:-21,r:4.5,fill:"#ffb81c",stroke:"#fff","stroke-width":1.5},g);const t=el("text",{class:"lbl",y:45},g);t.textContent=n.label.length>24?n.label.slice(0,23)+"…":n.label;
+drag2(g,n);g.classList.toggle("fx",!!n.fixed);g.addEventListener("dblclick",()=>{select([n.id]);runAll(n)})});
+pal();status();$("empty").style.display=N.length?"none":"grid";select([...sel].filter(i=>N.some(n=>n.id===i)),false,true)}
+function pal(){const c={};N.forEach(n=>c[n.type]=(c[n.type]||0)+1);
+$("pal").innerHTML=Object.entries(T).map(([k,t])=>`<div class="ent" data-t="${k}"><div class="ic" style="background:${t[1]}22;color:${t[1]}">${ico(k)}</div>${t[0]}<em>${c[k]||0}</em></div>`).join("");
+$("pal").querySelectorAll(".ent").forEach(e=>e.onclick=()=>{forced=e.dataset.t;$("om").placeholder="Zadej hodnotu typu "+T[forced][0]+" a stiskni Enter";$("om").focus()})}
+function status(){$("s1").textContent="Entity: "+N.length+" · Spojení: "+L.length;$("s2").textContent="Vybráno: "+sel.size}
+function select(ids,add,keep){if(!add)sel.clear();ids.forEach(i=>sel.add(i));N.forEach(n=>n.g&&n.g.classList.toggle("sel",sel.has(n.id)));info();status()}
+function plat(h){return [["github.com/","GitHub"],["x.com/","X"],["instagram.com/","Instagram"],["reddit.com/user/","Reddit"]].map(([u,p])=>["social",u+h,p+" (kandidát)"])}
+function hostOf(v){return v.toLowerCase().replace(/^https?:\/\//,"").replace(/^www\./,"").split("/")[0]}
+const PRE={"+420":"Česko","+421":"Slovensko","+44":"Spojené království","+1":"USA / Kanada","+49":"Německo","+48":"Polsko","+43":"Rakousko","+33":"Francie"};
+const TR={
+domain:[["Běžné subdomény",n=>["www","mail","vpn","ns1"].map(s=>["domain",s+"."+hostOf(n.label),"subdoména"])],["Typické kontaktní e-maily",n=>["info","admin","abuse"].map(s=>["email",s+"@"+hostOf(n.label),"kontakt (kandidát)"])]],
+email:[["Doména z e-mailu",n=>[["domain",n.label.split("@")[1]||"","doména"]]],["Účty podle jména před @",n=>plat(n.label.split("@")[0])]],
+person:[["Možná uživatelská jména",n=>{const p=norm(n.label).split(/\s+/).filter(Boolean);if(p.length<2)return[];const[a,b]=[p[0],p[p.length-1]];return[a+b,a+"."+b,a[0]+b,b+a].map(u=>["social","@"+u,"varianta jména"])}]],
+social:[["Profily na platformách",n=>plat(n.label.replace(/^.*\//,"").replace(/^@/,""))]],
+ip:[["Síťový rozsah /24",n=>{const m=n.label.match(/^(\d+\.\d+\.\d+)\.\d+$/);return m?[["ip",m[1]+".0/24","rozsah"]]:[]}]],
+phone:[["Země podle předvolby",n=>{const s=n.label.replace(/\s/g,"");const k=Object.keys(PRE).sort((a,b)=>b.length-a.length).find(p=>s.startsWith(p));return k?[["loc",PRE[k],"předvolba "+k]]:[]}]],
+company:[["Kandidáti na doménu",n=>{const s=norm(n.label).replace(/\b(s\.?r\.?o\.?|a\.?s\.?|gmbh|ltd|inc)\b/g,"").replace(/[^a-z0-9]/g,"");return s?[["domain",s+".cz","kandidát"],["domain",s+".com","kandidát"]]:[]}]],
+loc:[]};
+const EXT={domain:v=>[["crt.sh certifikáty","https://crt.sh/?q="+encodeURIComponent(hostOf(v))],["WHOIS (who.is)","https://who.is/whois/"+encodeURIComponent(hostOf(v))],["Wayback Machine","https://web.archive.org/web/*/"+encodeURIComponent(hostOf(v))]],
+ip:v=>[["Shodan","https://www.shodan.io/host/"+encodeURIComponent(v)],["IPinfo","https://ipinfo.io/"+encodeURIComponent(v)]],
+email:v=>[["Have I Been Pwned","https://haveibeenpwned.com/account/"+encodeURIComponent(v)],["Google","https://www.google.com/search?q=%22"+encodeURIComponent(v)+"%22"]],
+loc:v=>[["OpenStreetMap","https://www.openstreetmap.org/search?query="+encodeURIComponent(v)]]};
+function info(){const n=N.find(x=>sel.has(x.id));
+if(!n){$("tr").textContent="Vyber entitu.";$("dt").textContent="Nic nevybráno";$("pr").textContent="Nic nevybráno";return}
+const trs=TR[n.type]||[];
+$("tr").innerHTML=trs.length?trs.map((t,i)=>`<button class="tr" data-i="${i}">▶ ${t[0]}</button>`).join(""):"Pro tento typ nejsou transformace.";
+$("tr").querySelectorAll("button").forEach(b=>b.onclick=()=>runTr(+b.dataset.i));
+const nb=L.filter(l=>l.s===n||l.t===n).map(l=>[l.s===n?l.t:l.s,l.label]);
+$("dt").innerHTML=`<b style="color:var(--tx)">${n.label}</b>`+nb.map(([m,r])=>`<span class="nb" data-i="${m.id}">↔ ${m.label} <small style="color:var(--mut)">(${r})</small></span>`).join("");
+$("dt").querySelectorAll(".nb").forEach(e=>e.onclick=()=>select([+e.dataset.i]));
+const ex=(EXT[n.type]||(()=>[])) (n.label);
+$("pr").innerHTML="<table>"+[["Typ",T[n.type][0]],["Hodnota",n.label],["Spojení",nb.length],...Object.entries(n.props)].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")+"</table>"+(ex.length?`<div style="margin-top:8px">Ověřit v externím zdroji:</div>`+ex.map(e=>`<a href="${e[1]}" target="_blank" rel="noopener">↗ ${e[0]}</a><br>`).join(""):"")}
+function runTr(i){N.filter(n=>sel.has(n.id)).forEach(n=>{const t=(TR[n.type]||[])[i];if(!t)return;
+t[1](n).forEach(([ty,lb,rel])=>addEnt(ty,lb,{Původ:"Transformace: "+t[0],Stav:"Kandidát, neověřeno"},n,rel))});alpha=1;build();fit()}
+function step(){const R=105;
+for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const a=N[i],b=N[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.1;
+let f=16000/(d*d);if(d<R)f+=(R-d)*1.1;const fx=dx/d*f*alpha,fy=dy/d*f*alpha;a.vx-=fx;a.vy-=fy;b.vx+=fx;b.vy+=fy}
+L.forEach(l=>{const a=l.s,b=l.t,dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.1,f=(d-160)*.04;a.vx+=dx/d*f;a.vy+=dy/d*f;b.vx-=dx/d*f;b.vy-=dy/d*f});
+N.forEach(n=>{n.vx-=n.x*.003;n.vy-=n.y*.003;if(n.pin||n.fixed){n.vx=n.vy=0;return}n.x+=n.vx;n.y+=n.vy;n.vx*=.6;n.vy*=.6});alpha=Math.max(alpha*.985,.02)}
+function settle(){for(let i=0;i<250;i++)step();draw()}
+function draw(){N.forEach(n=>n.g&&n.g.setAttribute("transform",`translate(${n.x},${n.y})`));
+L.forEach(l=>{if(!l.ln)return;const a=l.s,b=l.t;l.ln.setAttribute("x1",a.x);l.ln.setAttribute("y1",a.y);l.ln.setAttribute("x2",b.x);l.ln.setAttribute("y2",b.y);l.tx.setAttribute("x",(a.x+b.x)/2);l.tx.setAttribute("y",(a.y+b.y)/2-4)});ov()}
+function ov(){const o=$("ov");if(!N.length){o.innerHTML="";return}const xs=N.map(n=>n.x),ys=N.map(n=>n.y),x0=Math.min(...xs)-30,y0=Math.min(...ys)-30,w=Math.max(...xs)-x0+30,h=Math.max(...ys)-y0+30,m=Math.max(w,h);
+o.setAttribute("viewBox",`${x0} ${y0} ${m} ${m*100/270<h?h:m*100/270}`);
+o.innerHTML=L.map(l=>`<line x1="${l.s.x}" y1="${l.s.y}" x2="${l.t.x}" y2="${l.t.y}" stroke="#aaa" stroke-width="${m/150}"/>`).join("")+N.map(n=>`<circle cx="${n.x}" cy="${n.y}" r="${m/45}" fill="${T[n.type][1]}"/>`).join("")}
+const sv=$("sv"),vp=$("vp"),applyV=()=>vp.setAttribute("transform",`translate(${view.x},${view.y}) scale(${view.k})`);
+function fit(){const r=sv.getBoundingClientRect();if(!N.length){view={x:r.width/2,y:r.height/2,k:1};applyV();return}
+const xs=N.map(n=>n.x),ys=N.map(n=>n.y),x0=Math.min(...xs)-80,x1=Math.max(...xs)+80,y0=Math.min(...ys)-80,y1=Math.max(...ys)+90;
+view.k=Math.min(r.width/(x1-x0),r.height/(y1-y0),1.3);view.x=r.width/2-(x0+x1)/2*view.k;view.y=r.height/2-(y0+y1)/2*view.k;applyV()}
+const pt=e=>{const r=sv.getBoundingClientRect();return[(e.clientX-r.left-view.x)/view.k,(e.clientY-r.top-view.y)/view.k]};
+function drag(g,n){g.addEventListener("pointerdown",e=>{e.stopPropagation();g.setPointerCapture(e.pointerId);n.pin=true;if(!(e.shiftKey&&sel.has(n.id)))select([n.id],e.shiftKey);
+const m=ev=>{[n.x,n.y]=pt(ev);alpha=.4;draw()},u=()=>{n.pin=false;g.removeEventListener("pointermove",m);g.removeEventListener("pointerup",u)};g.addEventListener("pointermove",m);g.addEventListener("pointerup",u)})}
+sv.addEventListener("pointerdown",e=>{if(e.target!==sv&&e.target.id!=="vp")return;select([]);const sx=e.clientX-view.x,sy=e.clientY-view.y;sv.setPointerCapture(e.pointerId);
+const m=ev=>{view.x=ev.clientX-sx;view.y=ev.clientY-sy;applyV()},u=()=>{sv.removeEventListener("pointermove",m);sv.removeEventListener("pointerup",u)};sv.addEventListener("pointermove",m);sv.addEventListener("pointerup",u)});
+sv.addEventListener("wheel",e=>{e.preventDefault();const r=sv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,k=Math.min(3,Math.max(.2,view.k*(e.deltaY<0?1.12:.89)));view.x=mx-(mx-view.x)*k/view.k;view.y=my-(my-view.y)*k/view.k;view.k=k;applyV()},{passive:false});
+// modal
+function openMd(isFirst,t){first=isFirst;mdType=t||mdType;const has=sel.size>0&&!isFirst;
+$("mT").textContent=isFirst?"Nové vyšetřování":"Nová entita";$("mP").textContent=isFirst?"Začni výchozí entitou, od které se bude graf rozrůstat.":"Zvol typ a zadej hodnotu.";
+$("mLb").style.display=has?"":"none";$("mC").checked=true;$("mX").style.display=isFirst&&!N.length?"none":"";$("mV").value="";
+$("tg").innerHTML=Object.entries(T).map(([k,t])=>`<button data-t="${k}" class="${k===mdType?"on":""}" style="color:${T[k][1]}">${ico(k)}<span style="color:var(--tx)">${t[0]}</span></button>`).join("");
+$("tg").querySelectorAll("button").forEach(b=>b.onclick=()=>{mdType=b.dataset.t;$("tg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))});
+$("md").classList.add("on");setTimeout(()=>$("mV").focus(),30)}
+function okMd(){let v=$("mV").value.trim();if(!v)return;if(mdType==="domain")v=hostOf(v);if(mdType==="email")v=v.toLowerCase();
+const from=!first&&$("mC").checked&&sel.size?N.find(n=>sel.has(n.id)):null;
+const n=addEnt(mdType,v,{Původ:"Ručně zadáno"},from,"souvisí");$("md").classList.remove("on");alpha=1;build();settle();fit();select([n.id])}
+$("mOk").onclick=okMd;$("mV").onkeydown=e=>{if(e.key==="Enter")okMd();if(e.key==="Escape"&&$("mX").style.display!=="none")$("md").classList.remove("on")};$("mX").onclick=()=>$("md").classList.remove("on");
+$("bAdd").onclick=()=>$("om").focus();
+$("bLnk").onclick=()=>{const s=N.filter(n=>sel.has(n.id));if(s.length<2)return alert("Vyber alespoň dvě entity (Shift + klik).");for(let i=1;i<s.length;i++)L.push({s:s[0],t:s[i],label:"souvisí"});alpha=1;build()};
+$("bAll").onclick=()=>select(N.map(n=>n.id));
+$("bNb").onclick=()=>{const ids=new Set(sel);L.forEach(l=>{if(sel.has(l.s.id))ids.add(l.t.id);if(sel.has(l.t.id))ids.add(l.s.id)});select([...ids])};
+$("bLay").onclick=()=>{N.forEach(n=>{n.x+=(Math.random()-.5)*250;n.y+=(Math.random()-.5)*250});alpha=1;settle();fit()};
+$("bFit").onclick=fit;
+$("bDel").onclick=()=>{N=N.filter(n=>!sel.has(n.id));L=L.filter(l=>N.includes(l.s)&&N.includes(l.t));sel.clear();build()};
+$("bExp").onclick=()=>{const d={entities:N.map(n=>({id:n.id,type:n.type,value:n.label,properties:n.props})),links:L.map(l=>({from:l.s.id,to:l.t.id,label:l.label}))};const a=document.createElement("a");a.href="data:application/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(d,null,2));a.download="osint-graf.json";a.click()};
+$("bRst").onclick=()=>{N=[];L=[];sel.clear();uid=0;build();fit();$("om").focus()};
+$("q").oninput=e=>{const v=e.target.value.toLowerCase();N.forEach(n=>n.g.style.opacity=!v||n.label.toLowerCase().includes(v)?1:.15)};
+(function loop(){if(alpha>.03&&N.length){step();draw()}requestAnimationFrame(loop)})();
+let forced=null;const PH=$("om").placeholder;
+function detect(v){const s=v.trim();
+if(/^https?:\/\//i.test(s))return"url";
+if(/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(s))return"email";
+if(/^(\d{1,3}\.){3}\d{1,3}(\/\d{1,2})?$/.test(s)||(/^[0-9a-f:]+$/i.test(s)&&(s.match(/:/g)||[]).length>=2))return"ip";
+if(/^\+?[\d\s().-]{7,}$/.test(s)&&s.replace(/\D/g,"").length>=7)return"phone";
+if(/^@[\w.]{2,}$/.test(s)||/^(github\.com|x\.com|twitter\.com|instagram\.com|reddit\.com\/user|linkedin\.com\/in|facebook\.com|t\.me)\//i.test(s))return"social";
+if(/^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(s))return"domain";
+if(/\b(s\.?r\.?o\.?|a\.?s\.?|gmbh|ltd|llc|inc|corp|spol\.|z\.s\.)$/i.test(s))return"company";
+if(/\d/.test(s)&&/,/.test(s)||/\b(ulice|street|praha|brno|ostrava|london|berlin|vienna|wien)\b/i.test(s))return"loc";
+if(/^[^\d\s]+(\s+[^\d\s]+){1,3}$/.test(s))return"person";
+return"social"}
+function runAll(n){(TR[n.type]||[]).forEach(t=>t[1](n).forEach(([ty,lb,rel])=>addEnt(ty,lb,{Původ:"Transformace: "+t[0],Stav:"Kandidát, neověřeno"},n,rel)));alpha=1;build();settle();fit()}
+function drag2(g,n){g.addEventListener("pointerdown",e=>{e.stopPropagation();g.setPointerCapture(e.pointerId);if(!sel.has(n.id))select([n.id],e.shiftKey);
+const grp=N.filter(x=>sel.has(x.id));grp.forEach(x=>x.pin=true);let[px,py]=pt(e),mv=false;
+const m=ev=>{const[cx,cy]=pt(ev);grp.forEach(x=>{x.x+=cx-px;x.y+=cy-py});px=cx;py=cy;mv=true;alpha=.3;draw()},u=()=>{grp.forEach(x=>{x.pin=false;if(mv)x.fixed=true;x.g.classList.toggle("fx",!!x.fixed)});g.removeEventListener("pointermove",m);g.removeEventListener("pointerup",u)};g.addEventListener("pointermove",m);g.addEventListener("pointerup",u)})}
+TR.url=[["Doména z URL",n=>[["domain",hostOf(n.label),"hostitel"]]]];
+TR.person.push(["E-mailové vzory na propojené doméně",n=>{const p=norm(n.label).split(/\s+/).filter(Boolean);if(p.length<2)return[];const ds=L.filter(l=>l.s===n||l.t===n).map(l=>l.s===n?l.t:l.s).filter(x=>x.type==="domain");const[a,b]=[p[0],p[p.length-1]];return ds.flatMap(d=>[a+"."+b,a[0]+b,a+b,b].map(u=>["email",u+"@"+d.label,"vzor e-mailu"]))}]);
+const G=q=>"https://www.google.com/search?q="+encodeURIComponent(q),U=encodeURIComponent;
+Object.assign(EXT,{
+domain:v=>{const h=hostOf(v);return[["crt.sh certifikáty","https://crt.sh/?q="+U(h)],["WHOIS (who.is)","https://who.is/whois/"+U(h)],["DNSDumpster","https://dnsdumpster.com/"],["SecurityTrails DNS","https://securitytrails.com/domain/"+U(h)+"/dns"],["VirusTotal","https://www.virustotal.com/gui/domain/"+U(h)],["URLScan","https://urlscan.io/search/#domain:"+U(h)],["Shodan","https://www.shodan.io/search?query=hostname:"+U(h)],["Censys","https://search.censys.io/search?q="+U(h)],["BuiltWith technologie","https://builtwith.com/"+U(h)],["Wayback Machine","https://web.archive.org/web/*/"+U(h)],["Google: site:",G("site:"+h)],["Google: soubory",G("site:"+h+" filetype:pdf OR filetype:xlsx OR filetype:docx")]]},
+ip:v=>[["Shodan","https://www.shodan.io/host/"+U(v)],["Censys","https://search.censys.io/hosts/"+U(v)],["VirusTotal","https://www.virustotal.com/gui/ip-address/"+U(v)],["AbuseIPDB","https://www.abuseipdb.com/check/"+U(v)],["GreyNoise","https://viz.greynoise.io/ip/"+U(v)],["BGP.he.net","https://bgp.he.net/ip/"+U(v)],["IPinfo","https://ipinfo.io/"+U(v)]],
+email:v=>[["Have I Been Pwned","https://haveibeenpwned.com/account/"+U(v)],["Hunter ověření","https://hunter.io/email-verifier/"+U(v)],["IntelX","https://intelx.io/?s="+U(v)],["Google přesná shoda",G('"'+v+'"')],["Google: uživatel",G('"'+v.split("@")[0]+'"')]],
+phone:v=>[["Google přesná shoda",G('"'+v+'"')],["WhatsApp (wa.me)","https://wa.me/"+v.replace(/\D/g,"")],["Telegram","https://t.me/+"+v.replace(/\D/g,"")]],
+social:v=>{const h=v.replace(/^.*\//,"").replace(/^@/,"");return[["WhatsMyName","https://whatsmyname.app/?q="+U(h)],["Google přesná shoda",G('"'+h+'"')],["GitHub","https://github.com/"+U(h)],["Reddit","https://www.reddit.com/user/"+U(h)],["Wayback profilu","https://web.archive.org/web/*/"+U(v)]]},
+person:v=>[["Google",G('"'+v+'"')],["Google Images","https://www.google.com/search?tbm=isch&q="+U(v)],["LinkedIn","https://www.linkedin.com/search/results/people/?keywords="+U(v)],["Facebook","https://www.facebook.com/search/people/?q="+U(v)],["OpenCorporates funkcionáři","https://opencorporates.com/officers?q="+U(v)]],
+company:v=>[["OpenCorporates","https://opencorporates.com/companies?q="+U(v)],["Google",G('"'+v+'"')],["ARES / justice.cz (Google)",G(v+" site:ares.gov.cz OR site:or.justice.cz")],["LinkedIn","https://www.linkedin.com/search/results/companies/?keywords="+U(v)]],
+loc:v=>[["Google Maps","https://www.google.com/maps/search/"+U(v)],["Mapy.cz","https://mapy.cz/zakladni?q="+U(v)],["OpenStreetMap","https://www.openstreetmap.org/search?query="+U(v)]],
+url:v=>[["Wayback Machine","https://web.archive.org/web/*/"+U(v)],["URLScan","https://urlscan.io/search/#"+U(v)],["Google",G('"'+v+'"')]]});
+$("om").onkeydown=e=>{if(e.key==="Escape"){forced=null;e.target.value="";e.target.placeholder=PH;return}if(e.key!=="Enter")return;let v=e.target.value.trim();if(!v)return;const t=forced||detect(v);
+if(t==="domain")v=hostOf(v);if(t==="email")v=v.toLowerCase();
+const from=sel.size===1?N.find(n=>sel.has(n.id)):null,first=!N.length;
+const n=addEnt(t,v,{"Původ":"Ručně zadáno"},from,"souvisí");forced=null;e.target.value="";e.target.placeholder=PH;
+if(first)runAll(n);else{alpha=1;build();settle();fit()}select([n.id])};
+$("bUp").onclick=()=>{N.forEach(n=>{if(sel.has(n.id)||!sel.size){n.fixed=false;n.g.classList.remove("fx")}});alpha=1};
+addEventListener("resize",fit);build();fit();$("om").focus();
+</script></body></html>
